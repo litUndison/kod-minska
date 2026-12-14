@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+reviews_log.txt
+.DS_Store
+Thumbs.db
+

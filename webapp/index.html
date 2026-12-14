@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Код Минска — 3 маршрута-приключения по городу</title>
+  <meta name="description" content="Интерактивный путеводитель и квест по Минску: 3 маршрута выходного дня, 18 локаций, аудиогид, карта и План Б на плохую погоду." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <!-- Burger Drawer Backdrop & Sidebar (fixed sidebar on desktop >= 960px) -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <div class="brand-tag">Минск • 3 маршрута</div>
+        <div class="drawer-title">Код Минска</div>
+      </div>
+      <button type="button" class="icon-btn mobile-only" id="closeDrawerBtn" aria-label="Закрыть меню">✕</button>
+    </div>
+
+    <div class="drawer-route-box">
+      <div class="drb-label">Активный маршрут</div>
+      <div class="drb-pills" id="sidebarRoutePills"></div>
+    </div>
+
+    <div class="drawer-progress">
+      <div class="progress-meta-line">
+        <span class="muted" id="drawerRouteName">Код Востока</span>
+        <span class="progress-stat" id="drawerProgressLabel">0/5</span>
+      </div>
+      <div class="progress-bar-row" style="margin-top:6px;">
+        <div class="progress-track">
+          <div class="progress-fill" id="drawerProgressFill" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="muted" id="totalKeysBadge" style="margin-top:6px;font-size:11px;">Всего по городу: 0/15 ключей</div>
+    </div>
+
+    <nav class="drawer-nav" id="drawerNav">
+      <button type="button" class="drawer-item" data-page="routes">
+        <span class="di-ico">🧭</span>
+        <span>Все маршруты (3)</span>
+      </button>
+      <button type="button" class="drawer-item active" data-page="quest">
+        <span class="di-ico">📍</span>
+        <span>Квест (Остановки)</span>
+      </button>
+      <button type="button" class="drawer-item" data-page="legend">
+        <span class="di-ico">📖</span>
+        <span>Легенда и старт</span>
+      </button>
+      <button type="button" class="drawer-item" data-page="map">
+        <span class="di-ico">🗺</span>
+        <span>Карта маршрута</span>
+      </button>
+      <button type="button" class="drawer-item" data-page="budget">
+        <span class="di-ico">⏱</span>
+        <span>Тайминг и бюджет</span>
+      </button>
+      <button type="button" class="drawer-item" data-page="rules">
+        <span class="di-ico">🛡</span>
+        <span>Правила и фото</span>
+      </button>
+      <button type="button" class="drawer-item" data-page="summary">
+        <span class="di-ico">🏆</span>
+        <span>Коды, паспорт и отзыв</span>
+      </button>
+    </nav>
+
+    <div class="drawer-controls">
+      <button type="button" class="drawer-toggle" id="drawerWeatherBtn">
+        <span>🌧 План Б (погода)</span>
+        <span class="switch-badge" id="drawerWeatherState">ВЫКЛ</span>
+      </button>
+      <button type="button" class="drawer-toggle" id="drawerThemeBtn">
+        <span id="drawerThemeText">☀️ Светлая тема</span>
+        <span class="switch-badge" id="drawerThemeBadge">ТЁМНАЯ</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-top">
+        <div class="header-left">
+          <button type="button" class="icon-btn burger-btn mobile-only" id="openDrawerBtn" aria-label="Открыть меню">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div style="min-width:0;">
+            <div class="brand-tag" id="pageSubtag">Код Востока • 0/5 ключей</div>
+            <h1 id="pageTitle">Остановки квеста</h1>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="routes-pill" id="headerRoutesBtn" type="button" title="Выбрать маршрут">🗺 3 маршрута</button>
+          <button class="icon-btn" id="themeToggle" type="button" title="Сменить тему">🌙</button>
+          <button class="weather-pill" id="weatherToggle" type="button">
+            <span class="wp-dot"></span>
+            <span id="wtLabel">☀️ Ясно</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="progress-bar-row">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        <span class="progress-stat" id="progressLabel">0/5 ключей</span>
+      </div>
+    </header>
+
+    <!-- Pages -->
+    <main class="main-content">
+      <!-- PAGE 0: ROUTES CATALOG -->
+      <section class="page-view" id="page-routes">
+        <div class="glass-card routes-intro-card">
+          <div class="section-head" style="margin-bottom:4px;">
+            <div>
+              <span class="chip chip-emerald" style="margin-bottom:8px;">3 готовых приключения по Минску</span>
+              <h2>Выберите маршрут на выходные</h2>
+              <p class="muted" style="font-size:13px;margin-top:4px;">Каждый маршрут включает 6 реальных локаций, 5 заданий, аудиогид, карту и План Б на случай непогоды. Прогресс сохраняется отдельно.</p>
+            </div>
+            <span class="mono-badge" id="routesTotalSolved">0 / 15 ключей</span>
+          </div>
+        </div>
+        <div class="routes-grid" id="routesGrid"></div>
+      </section>
+
+      <!-- PAGE 1: QUEST STOPS -->
+      <section class="page-view active" id="page-quest">
+        <div class="stops-rail" id="stopStepper"></div>
+        <div id="activeStopContainer"></div>
+      </section>
+
+      <!-- PAGE 2: LEGEND & START -->
+      <section class="page-view" id="page-legend">
+        <div class="desktop-two-col">
+          <div class="glass-card">
+            <span class="chip chip-gold" style="margin-bottom:8px;">Сюжет приключения</span>
+            <h2 id="legendTitle">Код Востока: от Алмаза до оранжереи</h2>
+            <p class="muted" id="legendSubtitle" style="margin-bottom:12px;">Студенческое приключение выходного дня</p>
+            <p class="prose" id="legendText"></p>
+            <div class="fact-note" id="factDisclaimer"></div>
+          </div>
+
+          <div class="glass-card">
+            <h3>Как проходить квест</h3>
+            <ul class="clean-list">
+              <li>Выберите один из 3 маршрутов в разделе <strong>«Все маршруты»</strong>.</li>
+              <li>Откройте вкладку <strong>«Квест»</strong> и идите по точкам с 1 по 6 (на ПК можно листать стрелками <kbd>←</kbd> <kbd>→</kbd>).</li>
+              <li>На каждой остановке слушайте <strong>аудиогид</strong>, сравнивайте проверенные факты с легендой и решайте задание.</li>
+              <li>Если начался дождь или стало холодно — включите <strong>«План Б»</strong> в шапке или боковом меню.</li>
+            </ul>
+            <div class="btn-row" style="margin-top:14px;">
+              <button type="button" class="btn btn-primary" id="startQuestBtn">Перейти к Точке 1 →</button>
+              <button type="button" class="btn btn-ghost" id="openMapFromLegendBtn">Открыть карту</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: MAP -->
+      <section class="page-view" id="page-map">
+        <div class="desktop-map-layout">
+          <div class="glass-card map-card">
+            <div class="section-head">
+              <div>
+                <h2>Карта маршрута</h2>
+                <p class="muted" id="totalTimeBadge">6 точек • ~2 ч 45 мин</p>
+              </div>
+              <span class="chip chip-emerald" id="mapModeChip">Пешком</span>
+            </div>
+            <div id="leafletMap" class="leaflet-box"></div>
+            <div id="mapFallback" class="map-fallback hidden"></div>
+          </div>
+
+          <div class="glass-card">
+            <div class="section-head">
+              <h2>Остановки (нажмите для деталей)</h2>
+            </div>
+            <div class="timeline" id="routeTimeline"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: BUDGET & TIMING -->
+      <section class="page-view" id="page-budget">
+        <div class="desktop-two-col">
+          <div class="glass-card">
+            <div class="section-head">
+              <div>
+                <h2>Калькулятор бюджета</h2>
+                <p class="muted">Расчёт стоимости на вашу компанию</p>
+              </div>
+              <span class="chip chip-gold" id="budgetTotalChip">0 BYN</span>
+            </div>
+            <div class="range-row">
+              <span>Участников в компании: <strong id="peopleVal">3</strong></span>
+              <input type="range" id="peopleCount" min="1" max="6" value="3" />
+            </div>
+            <div class="mode-pills" id="budgetModeGroup">
+              <button type="button" class="mode-pill active" data-bmode="free" id="bmodeFreeBtn">0 BYN • Полностью бесплатно</button>
+              <button type="button" class="mode-pill" data-bmode="student" id="bmodeStudentBtn">~9 BYN • Студенческий</button>
+              <button type="button" class="mode-pill" data-bmode="full" id="bmodeFullBtn">~33 BYN • Максимум впечатлений</button>
+            </div>
+            <div class="calc-note" id="calcSummary"></div>
+          </div>
+
+          <div class="glass-card">
+            <h2>План времени (с паузами)</h2>
+            <p class="muted" id="budgetDurationNote" style="margin-bottom:8px;">Общая длительность: ~2,5–3,5 часа</p>
+            <div class="schedule-list" id="scheduleList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 5: SAFETY & CREDITS -->
+      <section class="page-view" id="page-rules">
+        <div class="desktop-two-col">
+          <div class="glass-card">
+            <h2>Правила безопасности и бережности</h2>
+            <p class="muted" style="margin-bottom:10px;">Экстремальных испытаний нет — маршрут проходит по благоустроенным дорожкам</p>
+            <ul class="clean-list" id="safetyList"></ul>
+          </div>
+
+          <div class="glass-card">
+            <h2>Источники фотографий и фактов</h2>
+            <p class="muted" style="margin-bottom:10px;">Все фото — реальные снимки Минска с открытыми лицензиями Wikimedia Commons:</p>
+            <ul class="clean-list muted-list" id="creditsList"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 6: VAULT, PASSPORT & FEEDBACK -->
+      <section class="page-view" id="page-summary">
+        <div class="desktop-two-col">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="glass-card">
+              <div class="section-head">
+                <div>
+                  <h2 id="vaultTitle">Сейф кодов маршрута</h2>
+                  <p class="muted">Соберите 5 ключей, решая задания на точках</p>
+                </div>
+                <span class="mono-badge" id="scoreLabel">0 / 100</span>
+              </div>
+              <div class="codes-grid" id="codesGrid"></div>
+            </div>
+
+            <div class="glass-card">
+              <h2>Паспорт пользы маршрута</h2>
+              <div class="passport-list" id="passportList"></div>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h2>Отзыв тестировщика (п. 6 Положения)</h2>
+            <p class="muted" style="margin-bottom:8px;">Сохраняется локально и при запуске из Telegram отправляется в бота</p>
+            <form id="feedbackForm" class="dark-form">
+              <div class="form-row">
+                <input type="text" id="fbName" placeholder="Имя и группа (Алина, ПО-2407)" required />
+                <select id="fbRating">
+                  <option value="5">★ 5 — Отлично</option>
+                  <option value="4">★ 4 — Хорошо</option>
+                  <option value="3">★ 3 — Нормально</option>
+                  <option value="2">★ 2 — Есть проблемы</option>
+                  <option value="1">★ 1 — Слабо</option>
+                </select>
+              </div>
+              <textarea id="fbLiked" rows="2" placeholder="Какие точки проверили и что понравилось?" required></textarea>
+              <textarea id="fbImprove" rows="2" placeholder="Что стоит улучшить / доработать?"></textarea>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary" id="fbSubmitBtn">Отправить отзыв</button>
+                <button type="button" class="btn btn-ghost" id="fbCopyBtn">Скопировать</button>
+              </div>
+              <div id="fbStatus" class="toast-inline hidden"></div>
+            </form>
+
+            <div class="reviews-wrap" style="margin-top:14px;">
+              <h3>Сохранённые отзывы (<span id="revCount">0</span>)</h3>
+              <div id="savedReviewsList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="floating-toast hidden" id="floatingToast"></div>
+
+  <!-- Stop Info Modal Popup -->
+  <div class="modal-backdrop hidden" id="stopModalBackdrop"></div>
+  <div class="stop-modal hidden" id="stopModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-handle mobile-only"></div>
+    <button type="button" class="icon-btn modal-close" id="closeStopModalBtn" aria-label="Закрыть">✕</button>
+    <div class="modal-scroll" id="stopModalContent"></div>
+  </div>
+
+  <script src="data/quest.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

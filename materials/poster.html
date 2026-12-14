@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Афиша — Код Востока: от Алмаза до оранжереи</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      display: flex;
+      justify-content: center;
+    }
+    .poster {
+      width: 720px;
+      background: linear-gradient(160deg, #064e3b 0%, #0f172a 52%, #1e293b 100%);
+      color: #f8fafc;
+      border-radius: 28px;
+      padding: 36px;
+      border: 2px solid rgba(52, 211, 153, 0.35);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .top-tag {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: 42px;
+      line-height: 1.08;
+      margin: 16px 0 8px;
+    }
+    .lead {
+      font-size: 18px;
+      color: #cbd5e1;
+      margin: 0 0 24px;
+      line-height: 1.45;
+    }
+    .photos {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .photo-box {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: #1e293b;
+    }
+    .photo-box img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-box span {
+      display: block;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .grid-info {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .info-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .info-card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      color: #6ee7b7;
+    }
+    .info-card p {
+      margin: 0;
+      font-size: 14px;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+    .footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 18px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.22);
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+    .cta {
+      background: #10b981;
+      color: #06281e;
+      font-weight: 800;
+      padding: 12px 20px;
+      border-radius: 14px;
+      font-size: 15px;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .poster { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="poster">
+    <span class="top-tag">Telegram Mini App • Студенческий квест по Минску</span>
+    <h1>КОД ВОСТОКА:<br/>от Алмаза до оранжереи</h1>
+    <p class="lead">Городское приключение выходного дня для компании студентов вдоль Московской линии метро: реальные истории, 5 интерактивных заданий, аудиогид и запасной маршрут на случай непогоды.</p>
+
+    <div class="photos">
+      <div class="photo-box">
+        <img src="../webapp/assets/stop1_nbb.jpg" alt="Национальная библиотека" />
+        <span>1. «Алмаз знаний» (НББ)</span>
+      </div>
+      <div class="photo-box">
+        <img src="../webapp/assets/stop3_mosaic.jpg" alt="Мозаики А. Кищенко" />
+        <span>3. Мозаики А. Кищенко</span>
+      </div>
+      <div class="photo-box">
+        <img src="../webapp/assets/stop6_botanical.jpg" alt="Ботанический сад" />
+        <span>6. Ботанический сад</span>
+      </div>
+    </div>
+
+    <div class="grid-info">
+      <div class="info-card">
+        <h3>🗺 6 остановок в 10–15 мин от МКП</h3>
+        <p>НББ → Слепянская водная система → Мозаики на Востоке → Детская ж/д → Парк Челюскинцев → Ботанический сад</p>
+      </div>
+      <div class="info-card">
+        <h3>⏱ Время и бюджет</h3>
+        <p>2,5–3,5 часа с паузой на чай/кофе. Доступен бесплатный формат (0 BYN) и расширенный с оранжереей (~7–25 BYN).</p>
+      </div>
+      <div class="info-card">
+        <h3>🎧 Авторский элемент</h3>
+        <p>Встроенный аудиогид, интерактивная карта, разделение «факты / легенда» и автопроверка 5 заданий.</p>
+      </div>
+      <div class="info-card">
+        <h3>🌧 План Б на дождь и мороз</h3>
+        <p>Переключатель внутри Telegram-приложения заменяет уличные паузы на крытые локации и оранжерею (+20°C).</p>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <div>
+        <strong>Команда HOLDING • Бизнес-кэмп 2026</strong><br/>
+        <small>Фото: Agbarto, Tatiana Matlina, А. Куприянчик / Wikimedia Commons (CC BY-SA)</small>
+      </div>
+      <div class="cta">Запуск в Telegram: @ваш_бот</div>
+    </div>
+  </div>
+</body>
+</html>
+
